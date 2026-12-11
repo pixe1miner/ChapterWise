@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Chapter Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>Chapter Tracker</h1>
+        <p id="overall-progress" class="muted">0 of 0 chapters completed</p>
+      </div>
+      <div class="actions">
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Toggle theme">
+          Theme
+        </button>
+        <button id="auth-btn" class="btn btn-primary" type="button">
+          Sign in with Google
+        </button>
+      </div>
+    </header>
+
+    <div id="sync-banner" class="sync-bar">
+      <span id="sync-status">Local only — sign in to back up to cloud</span>
+    </div>
+
+    <nav id="subject-tabs" class="tabs" aria-label="Subjects"></nav>
+
+    <main id="chapter-list" class="chapter-list"></main>
+  </div>
+
+  <!-- Optional Link Modal -->
+  <dialog id="link-modal" class="modal">
+    <form id="link-form" method="dialog" class="modal-card">
+      <h2 id="modal-title">Chapter Link (Optional)</h2>
+      <p class="muted small">Paste a course, video, or playlist URL—or leave blank if you don't need one.</p>
+
+      <input
+        id="link-input"
+        type="url"
+        placeholder="https://www.youtube.com/playlist?list=..."
+        class="input"
+      />
+
+      <div class="modal-actions">
+        <button id="remove-link-btn" class="btn btn-danger" type="button">Remove Link</button>
+        <div class="right-actions">
+          <button id="cancel-modal-btn" class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="./syllabus.js"></script>
+  <script type="module" src="./app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.error("SW registration failed:", err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
