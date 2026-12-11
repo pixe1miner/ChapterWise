@@ -87,7 +87,7 @@ async function syncToCloud() {
     console.error("Supabase sync error:", error);
     setSyncText("Cloud sync failed — saved locally on device");
   } else {
-    setSyncText(`Backed up to Google account (${currentUser.email || "signed in"})`);
+    setSyncText(`Backed up to cloud (${currentUser.email || "signed in"})`);
   }
 }
 
@@ -307,21 +307,29 @@ els.themeToggle.addEventListener("click", () => {
   applyTheme(nextTheme);
 });
 
-// Supabase Auth handling
+// Supabase Email Magic Link Auth
 els.authBtn.addEventListener("click", async () => {
   if (currentUser) {
     await supabase.auth.signOut();
-  } else {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: window.location.origin + window.location.pathname
-      }
-    });
-    if (error) {
-      console.error("OAuth error:", error);
-      setSyncText(`Sign-in issue: ${error.message}`);
+    return;
+  }
+
+  const email = window.prompt("Enter your email to receive a sign-in link:");
+  if (!email || !email.trim()) return;
+
+  setSyncText("Sending sign-in link...");
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: {
+      emailRedirectTo: window.location.origin + window.location.pathname
     }
+  });
+
+  if (error) {
+    console.error("Email sign-in error:", error);
+    setSyncText(`Sign-in issue: ${error.message}`);
+  } else {
+    setSyncText(`Check ${email.trim()} and tap the sign-in link`);
   }
 });
 
@@ -331,8 +339,8 @@ supabase.auth.onAuthStateChange(async (_event, session) => {
     els.authBtn.textContent = "Sign out";
     await pullFromCloud(currentUser);
   } else {
-    els.authBtn.textContent = "Sign in with Google";
-    setSyncText("Local only — sign in to back up to cloud");
+    els.authBtn.textContent = "Sign in with Email";
+    setSyncText("Local only — sign in with email to back up to cloud");
   }
 });
 
